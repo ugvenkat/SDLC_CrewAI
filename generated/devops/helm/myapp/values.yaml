@@ -1,0 +1,146 @@
+# Default values for myapp
+replicaCount:
+  frontend: 2
+  backend: 2
+
+image:
+  frontend:
+    repository: ghcr.io/myorg/myapp-frontend
+    pullPolicy: IfNotPresent
+    tag: "latest"
+  backend:
+    repository: ghcr.io/myorg/myapp-backend
+    pullPolicy: IfNotPresent
+    tag: "latest"
+
+imagePullSecrets:
+  - name: ghcr-secret
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+
+podSecurityContext:
+  fsGroup: 2000
+
+securityContext:
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 1000
+
+service:
+  type: ClusterIP
+  frontend:
+    port: 80
+  backend:
+    port: 8080
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  hosts:
+    - host: myapp.local
+      paths:
+        - path: /
+          pathType: Prefix
+          service: frontend
+    - host: api.myapp.local
+      paths:
+        - path: /
+          pathType: Prefix
+          service: backend
+  tls:
+    - secretName: myapp-tls
+      hosts:
+        - myapp.local
+        - api.myapp.local
+
+resources:
+  frontend:
+    limits:
+      cpu: 100m
+      memory: 128Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
+  backend:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+
+autoscaling:
+  enabled: true
+  frontend:
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+  backend:
+    minReplicas: 2
+    maxReplicas: 20
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+# Database configuration
+database:
+  host: "sqlserver-service"
+  port: 1433
+  name: "MyAppDB"
+  existingSecret: "database-secret"
+  secretKeys:
+    username: "username"
+    password: "password"
+
+# Redis configuration
+redis:
+  enabled: true
+  auth:
+    enabled: true
+    existingSecret: "redis-secret"
+    existingSecretPasswordKey: "password"
+
+# PostgreSQL (alternative to SQL Server)
+postgresql:
+  enabled: false
+  auth:
+    postgresPassword: "postgres"
+    database: "myapp"
+
+# Environment-specific configurations
+environment: production
+
+config:
+  frontend:
+    apiUrl: "https://api.myapp.com"
+  backend:
+    aspnetcoreEnvironment: "Production"
+    corsOrigins: "https://myapp.com"
+
+# Monitoring
+monitoring:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+    path: /metrics

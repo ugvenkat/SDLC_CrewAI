@@ -1,0 +1,17 @@
+Build an online bookstore.
+Users should be able to:
+- register
+- login
+- search books
+- purchase books
+- view order history
+
+Additional Requirements:
+- Secure payment processing with credit card using mock and not actual credit card payment.
+- Admin panel for book and inventory management
+- Email notifications for order confirmation and shipping updates
+- Shopping cart with quantity management
+- Advanced search by author, title, ISBN, publisher
+- Inventory management for stock tracking
+- User profile management and address book
+- Return and refund request management

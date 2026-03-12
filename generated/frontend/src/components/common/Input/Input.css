@@ -1,0 +1,86 @@
+.input-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.input-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--gray-700);
+  line-height: 1.25rem;
+}
+
+.input-required {
+  color: var(--error-500);
+  margin-left: var(--spacing-xs);
+}
+
+.input {
+  border: 1px solid var(--gray-300);
+  border-radius: var(--radius-md);
+  font-family: var(--font-family-sans);
+  transition: all var(--transition-fast);
+  background-color: white;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--primary-500);
+  box-shadow: 0 0 0 3px rgb(59 130 246 / 0.1);
+}
+
+.input::placeholder {
+  color: var(--gray-400);
+}
+
+/* Sizes */
+.input--small {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.input--medium {
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.input--large {
+  padding: var(--spacing-md) var(--spacing-lg);
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+/* States */
+.input--error {
+  border-color: var(--error-500);
+}
+
+.input--error:focus {
+  border-color: var(--error-500);
+  box-shadow: 0 0 0 3px rgb(239 68 68 / 0.1);
+}
+
+.input--disabled {
+  background-color: var(--gray-50);
+  color: var(--gray-500);
+  cursor: not-allowed;
+}
+
+.input--full-width {
+  width: 100%;
+}
+
+.input-error {
+  font-size: 0.75rem;
+  color: var(--error-500);
+  line-height: 1rem;
+}
+
+.input-helper {
+  font-size: 0.75rem;
+  color: var(--gray-500);
+  line-height: 1rem;
+}

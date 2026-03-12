@@ -1,0 +1,562 @@
+# =============================================================================
+# SDLC CrewAI Pipeline - Task Definitions
+# =============================================================================
+
+requirements_task:
+  description: >
+    Analyze the following software requirements document and transform it into
+    structured Jira-compatible user stories in CSV format.
+
+    Requirements Document:
+    {requirements_text}
+
+    Output a CSV with these exact columns:
+    Epic,Story_ID,Story_Title,User_Story,Priority,Story_Points,Labels,Component,Sprint,Acceptance_Criteria
+
+    Rules:
+    - Group related stories under meaningful Epics
+    - Story_ID format: STORY-001, STORY-002, etc.
+    - Priority: Critical | High | Medium | Low
+    - Story_Points: 1, 2, 3, 5, 8, 13 (Fibonacci)
+    - Write User_Story in format: "As a [user], I want [goal] so that [benefit]"
+    - Labels: comma-separated tags (e.g., auth,security,ui)
+    - Include at least 3 acceptance criteria per story (pipe-separated)
+    - Assign stories to Sprints (Sprint 1, Sprint 2, etc.)
+    - Cover ALL requirements mentioned in the document
+    - Minimum 15-20 stories for a complete requirements document
+  expected_output: >
+    A complete, well-structured CSV file content with all functional user stories
+    properly categorized into epics, with story points, priorities, and
+    acceptance criteria. The output should be valid CSV format ready for import.
+  output_file: "outputs/jira/requirements.csv"
+
+user_story_task:
+  description: >
+    Transform the functional user stories from the Jira CSV into detailed
+    technical stories with Gherkin-format acceptance criteria.
+
+    Input CSV Data:
+    {jira_csv_content}
+
+    For each user story, generate:
+    1. Technical Story with implementation details
+    2. Gherkin scenarios (Feature, Scenario, Given/When/Then)
+    3. Technical acceptance criteria
+    4. API endpoints required
+    5. Database changes needed
+    6. Dependencies on other stories
+    7. Definition of Done checklist
+
+    Format output as structured Markdown with clear sections for each story.
+    Include a summary table at the top.
+  expected_output: >
+    A comprehensive Markdown document with technical stories, complete Gherkin
+    scenarios for each functional story, technical implementation notes,
+    API requirements, and dependency mapping.
+  output_file: "outputs/jira/technical_stories.md"
+
+jira_import_task:
+  description: >
+    Prepare and simulate Jira import for the following user stories.
+
+    User Stories CSV:
+    {jira_csv_content}
+
+    Jira Configuration:
+    - URL: {jira_url}
+    - Project Key: {jira_project_key}
+
+    Create:
+    1. Jira import validation report
+    2. Epic creation commands
+    3. Story creation with proper parent links
+    4. Label taxonomy
+    5. Sprint planning recommendation
+    6. Import status report (simulated)
+
+    If Jira API is unavailable, generate a detailed import manifest showing
+    exactly what would be created in Jira with all field mappings.
+  expected_output: >
+    A Jira import report showing all epics, stories, and tasks that would be
+    created, with proper hierarchy, field mappings, and sprint assignments.
+    Include import validation results and any warnings.
+  output_file: "outputs/jira/jira_import_report.md"
+
+architecture_task:
+  description: >
+    Design a comprehensive high-level system architecture for the following
+    application based on these requirements:
+
+    Requirements Summary:
+    {requirements_text}
+
+    Technology Stack:
+    - Database: {database_type}
+    - Frontend: {frontend_type}
+    - Backend: {backend_type}
+
+    Create:
+    1. Executive Architecture Summary
+    2. System Context Diagram (text-based C4 model)
+    3. Container Diagram showing all major components
+    4. Component Architecture for each layer
+    5. Data Flow Diagrams for key use cases
+    6. Integration Architecture
+    7. Deployment Architecture (cloud-native)
+    8. Architecture Decision Records (ADRs) for key decisions
+    9. Non-Functional Requirements mapping
+    10. Technology Stack justification
+
+    Use ASCII diagrams where helpful. Be specific and detailed.
+  expected_output: >
+    A comprehensive architecture document with clear diagrams, component
+    descriptions, data flows, and architectural decisions. Should serve as
+    the authoritative technical reference for the development team.
+  output_file: "outputs/architecture/high_level_architecture.md"
+
+database_task:
+  description: >
+    Design a comprehensive database schema for the following application.
+
+    Requirements:
+    {requirements_text}
+
+    Database Platform: {database_type}
+
+    Deliver:
+    1. Entity-Relationship Diagram (text-based)
+    2. Complete DDL scripts (CREATE TABLE statements with constraints)
+    3. All foreign key relationships
+    4. Indexes strategy (primary, secondary, composite)
+    5. Stored procedures for complex operations
+    6. Views for reporting and frequently accessed data
+    7. Database migration scripts (versioned)
+    8. Seed data scripts
+    9. Performance considerations and partitioning strategy
+    10. Backup and recovery recommendations
+
+    Use {database_type}-specific syntax and features where appropriate.
+    Include proper data types, NULL constraints, DEFAULT values.
+  expected_output: >
+    Complete database design documentation with DDL scripts, ERD, stored
+    procedures, indexes, and migration strategy. All SQL must be syntactically
+    correct for the target database platform.
+  output_file: "outputs/database/database_design.sql"
+
+frontend_task:
+  description: >
+    Design and generate comprehensive frontend architecture for the application.
+
+    Requirements:
+    {requirements_text}
+
+    Framework: {frontend_type}
+
+    Deliver:
+    1. Project structure and folder organization
+    2. Component hierarchy and design system
+    3. State management architecture
+    4. Routing configuration
+    5. Authentication flow implementation
+    6. Key page components with full implementation
+    7. API service layer
+    8. Error handling and loading states
+    9. Responsive design guidelines
+    10. Accessibility (WCAG 2.1) considerations
+    11. Build and deployment configuration
+
+    Generate actual code files for core components.
+    Follow {frontend_type} best practices and conventions.
+  expected_output: >
+    Complete frontend architecture document with actual code for all major
+    components, routing setup, state management, and API integration.
+    Code should be production-ready following framework best practices.
+  output_file: "outputs/frontend/frontend_architecture.md"
+
+backend_domain_task:
+  description: >
+    Generate ONLY the Domain layer for a clean architecture backend.
+
+    Requirements:
+    {requirements_text}
+
+    Backend Technology: {backend_type}
+    Database: {database_type}
+
+    Deliver ALL of the following in the project folder BookstoreAPI.Domain/:
+    - BookstoreAPI.Domain.csproj (targeting net8.0, no external dependencies)
+    - Every domain entity class with full properties, navigation properties, constructors
+    - All enums (OrderStatus, PaymentStatus, UserRole, etc.)
+    - All value objects (Address, Money, etc.)
+    - Base entity class (BaseEntity.cs)
+    - Domain exceptions (NotFoundException, ValidationException, etc.)
+    - IRepository<T> base interface
+
+    Label EVERY code block with its file path in bold on the line immediately before it:
+    **BookstoreAPI.Domain/Entities/User.cs**
+
+    Generate complete compilable code for every single file. No placeholders.
+    Do NOT generate Application, Infrastructure, or API layers.
+  expected_output: >
+    Complete Domain layer with all entities, value objects, enums, and base interfaces.
+    Every file labelled with bold path. No placeholders anywhere.
+  output_file: "outputs/backend/backend_domain.md"
+
+backend_application_task:
+  description: >
+    Generate ONLY the Application layer for a clean architecture backend.
+    The Domain layer already exists — do not regenerate it.
+
+    Requirements:
+    {requirements_text}
+
+    Backend Technology: {backend_type}
+    Database: {database_type}
+
+    Deliver ALL of the following in the project folder BookstoreAPI.Application/:
+    - BookstoreAPI.Application.csproj
+    - All request DTOs (RegisterDto, LoginDto, CreateBookDto, CreateOrderDto, etc.)
+    - All response DTOs (UserDto, BookDto, OrderDto, CartDto, AuthResponseDto, etc.)
+    - All repository interfaces (IUserRepository, IBookRepository, IOrderRepository, ICartRepository, etc.)
+    - All service interfaces (IAuthService, IBookService, IOrderService, ICartService, IPaymentService, IEmailService)
+    - Full implementation of every service interface with complete business logic
+    - AutoMapper profile (MappingProfile.cs) or manual mapping helpers
+
+    Label EVERY code block with its file path in bold on the line immediately before it:
+    **BookstoreAPI.Application/DTOs/Auth/RegisterDto.cs**
+
+    Generate complete compilable code for every single file. No placeholders.
+    Do NOT generate Domain entities, Infrastructure, or API layers.
+  expected_output: >
+    Complete Application layer with all DTOs, interfaces, and full service implementations.
+    Every file labelled with bold path. No placeholders anywhere.
+  output_file: "outputs/backend/backend_application.md"
+
+backend_infrastructure_task:
+  description: >
+    Generate ONLY the Infrastructure layer for a clean architecture backend.
+    The Domain and Application layers already exist — do not regenerate them.
+
+    Requirements:
+    {requirements_text}
+
+    Backend Technology: {backend_type}
+    Database: {database_type}
+
+    Deliver ALL of the following in the project folder BookstoreAPI.Infrastructure/:
+    - BookstoreAPI.Infrastructure.csproj (with EF Core, JWT, etc. packages)
+    - BookstoreDbContext.cs with all DbSets and OnModelCreating configurations
+    - Entity type configuration class for every entity (Configurations/ folder)
+    - Full implementation of every repository interface from the Application layer
+    - JwtTokenService.cs implementing IJwtTokenService
+    - EmailService.cs stub implementing IEmailService
+    - PaymentService.cs stub implementing IPaymentService
+    - DependencyInjection.cs extension method to register all infrastructure services
+
+    Label EVERY code block with its file path in bold on the line immediately before it:
+    **BookstoreAPI.Infrastructure/Repositories/BookRepository.cs**
+
+    Generate complete compilable code for every single file. No placeholders.
+    Do NOT generate Domain entities, Application layer, or API controllers.
+  expected_output: >
+    Complete Infrastructure layer with DbContext, all configurations, all repository
+    implementations, and service stubs. Every file labelled. No placeholders.
+  output_file: "outputs/backend/backend_infrastructure.md"
+
+backend_api_layer_task:
+  description: >
+    Generate ONLY the API layer for a clean architecture backend.
+    Domain, Application, and Infrastructure layers already exist — do not regenerate them.
+
+    Requirements:
+    {requirements_text}
+
+    Backend Technology: {backend_type}
+    Database: {database_type}
+
+    Deliver ALL of the following in the project folder BookstoreAPI.API/:
+    - BookstoreAPI.API.csproj
+    - Program.cs with full DI registration, middleware pipeline, JWT config, Swagger
+    - appsettings.json and appsettings.Development.json
+    - Controllers/AuthController.cs (register, login, refresh, logout)
+    - Controllers/BooksController.cs (full CRUD + search + pagination)
+    - Controllers/OrdersController.cs (create, list, get, cancel)
+    - Controllers/CartController.cs (get, add item, update item, remove item, clear)
+    - Controllers/UsersController.cs (profile, update profile, order history)
+    - Middleware/ExceptionHandlingMiddleware.cs
+    - Middleware/JwtMiddleware.cs (if not using built-in)
+    - Filters/AuthorizeFilter.cs or use [Authorize] attributes
+    - Extensions/ServiceCollectionExtensions.cs
+
+    Label EVERY code block with its file path in bold on the line immediately before it:
+    **BookstoreAPI.API/Controllers/BooksController.cs**
+
+    Generate complete compilable code for every single file. No placeholders.
+    Do NOT generate Domain, Application, or Infrastructure layers.
+  expected_output: >
+    Complete API layer with all controllers, middleware, and Program.cs wiring.
+    Every file labelled with bold path. No placeholders anywhere.
+  output_file: "outputs/backend/backend_api_layer.md"
+
+integration_task:
+  description: >
+    Design comprehensive integration architecture for all system components.
+
+    System Components:
+    - Frontend: {frontend_type}
+    - Backend: {backend_type}
+    - Database: {database_type}
+
+    Requirements:
+    {requirements_text}
+
+    Deliver:
+    1. Integration Architecture Overview
+    2. API Contract Specifications (request/response schemas)
+    3. Authentication token flow
+    4. Error handling and retry strategies
+    5. Message queue design (if applicable)
+    6. Third-party integrations (payment, email, etc.)
+    7. API versioning strategy
+    8. Rate limiting and throttling configuration
+    9. CORS configuration
+    10. Integration test scenarios
+    11. Service mesh / API gateway recommendations
+  expected_output: >
+    Comprehensive integration design document covering all integration points,
+    API contracts, error handling strategies, and third-party service
+    configurations. Include sequence diagrams for key integration flows.
+  output_file: "outputs/integration/integration_design.md"
+
+test_task:
+  description: >
+    Create comprehensive test strategy and test cases for the application.
+
+    Requirements:
+    {requirements_text}
+
+    Technology Stack:
+    - Frontend: {frontend_type}
+    - Backend: {backend_type}
+    - Database: {database_type}
+
+    Deliver:
+    1. Test Strategy Document
+    2. Test Pyramid coverage plan
+    3. Unit Test cases with code examples
+    4. Integration Test scenarios
+    5. End-to-End test scripts
+    6. API test collection (Postman/REST format)
+    7. Performance test scenarios
+    8. Security test cases
+    9. Test data management strategy
+    10. Test automation framework setup
+    11. Coverage targets and metrics
+    12. CI/CD test pipeline configuration
+  expected_output: >
+    Complete test suite documentation with actual test code examples, test
+    scenarios covering all functional requirements, and test automation
+    configuration for CI/CD integration.
+  output_file: "outputs/tests/test_strategy.md"
+
+security_task:
+  description: >
+    Conduct comprehensive security analysis and provide security implementation
+    guide for the application.
+
+    Requirements:
+    {requirements_text}
+
+    Technology Stack:
+    - Frontend: {frontend_type}
+    - Backend: {backend_type}
+    - Database: {database_type}
+
+    Deliver:
+    1. Security Architecture Overview
+    2. OWASP Top 10 threat analysis and mitigations
+    3. Authentication implementation (JWT, MFA)
+    4. Authorization and RBAC design
+    5. Data encryption at rest and in transit
+    6. SQL injection prevention
+    7. XSS and CSRF protection
+    8. Sensitive data handling (PII, PCI)
+    9. Security headers configuration
+    10. API security best practices
+    11. Dependency vulnerability scanning setup
+    12. Security audit checklist
+    13. Incident response procedures
+    14. Compliance requirements (GDPR, if applicable)
+  expected_output: >
+    Comprehensive security implementation guide with specific code examples,
+    configuration snippets, and security checklist covering all OWASP Top 10
+    risks and enterprise security requirements.
+  output_file: "outputs/security/security_guide.md"
+
+performance_task:
+  description: >
+    Create comprehensive performance engineering plan for the application.
+
+    Requirements:
+    {requirements_text}
+
+    Technology Stack:
+    - Frontend: {frontend_type}
+    - Backend: {backend_type}
+    - Database: {database_type}
+
+    Deliver:
+    1. Performance Requirements and SLAs
+    2. Performance Architecture
+    3. Caching Strategy (Redis, CDN, browser)
+    4. Database query optimization guide
+    5. API response time optimization
+    6. Frontend performance optimization
+    7. Load testing scenarios and scripts
+    8. Performance monitoring setup
+    9. Scalability patterns (horizontal/vertical)
+    10. Bottleneck identification framework
+    11. Performance benchmarks and targets
+    12. Auto-scaling configuration
+  expected_output: >
+    Complete performance engineering guide with specific optimization techniques,
+    caching configurations, load testing scripts, and monitoring setup to
+    ensure the system meets performance SLAs under production load.
+  output_file: "outputs/performance/performance_guide.md"
+
+code_review_task:
+  description: >
+    Review all generated code artifacts and provide comprehensive code quality
+    assessment.
+
+    Architecture Summary:
+    {architecture_summary}
+
+    Review the generated implementations for:
+    1. SOLID principles adherence
+    2. Design pattern usage and appropriateness
+    3. Error handling completeness
+    4. Logging and observability
+    5. Code duplication (DRY violations)
+    6. Naming conventions and clarity
+    7. Security vulnerabilities in code
+    8. Performance anti-patterns
+    9. Test coverage adequacy
+    10. Documentation completeness
+    11. Dependency management
+    12. Configuration management
+
+    Provide specific, actionable feedback with code examples for improvements.
+  expected_output: >
+    Detailed code review report with specific findings organized by severity
+    (Critical, Major, Minor), with code examples showing both the issue and
+    the recommended fix. Include an overall quality scorecard.
+  output_file: "reports/code_review_report.md"
+
+bug_fix_task:
+  description: >
+    Identify and fix bugs in the generated code artifacts.
+
+    Code Review Findings:
+    {code_review_findings}
+
+    For each identified issue:
+    1. Root cause analysis
+    2. Impact assessment
+    3. Fixed code implementation
+    4. Unit tests for the fix
+    5. Regression prevention measures
+
+    Focus on Critical and Major issues first.
+    Provide a bug fix summary report with all changes made.
+  expected_output: >
+    Comprehensive bug fix report with root cause analysis, fixed code for each
+    identified issue, and test cases to verify the fixes. Include before/after
+    comparisons for all significant changes.
+  output_file: "reports/bug_fix_report.md"
+
+refactor_task:
+  description: >
+    Analyze and refactor the generated code for improved quality and maintainability.
+
+    Current Architecture:
+    {architecture_summary}
+
+    Apply refactoring to:
+    1. Extract common patterns into base classes/utilities
+    2. Apply appropriate design patterns
+    3. Reduce cyclomatic complexity
+    4. Improve separation of concerns
+    5. Enhance readability and naming
+    6. Optimize algorithms where possible
+    7. Reduce coupling between components
+    8. Improve cohesion within modules
+    9. Apply DRY principle systematically
+    10. Enhance extensibility for future requirements
+
+    Provide refactored code with before/after examples.
+  expected_output: >
+    Refactoring report with specific improvements applied, before/after code
+    comparisons, pattern applications, and measurable quality improvements
+    (reduced complexity, improved maintainability index).
+  output_file: "reports/refactor_report.md"
+
+devops_task:
+  description: >
+    Design comprehensive DevOps pipeline and infrastructure for the application.
+
+    Technology Stack:
+    - Frontend: {frontend_type}
+    - Backend: {backend_type}
+    - Database: {database_type}
+
+    Deliver:
+    1. CI/CD Pipeline Design (GitHub Actions / Azure DevOps)
+    2. Dockerfile for each service
+    3. Docker Compose for local development
+    4. Kubernetes manifests (Deployment, Service, Ingress)
+    5. Helm chart structure
+    6. Infrastructure as Code (Terraform)
+    7. Environment configuration (dev/staging/prod)
+    8. Secrets management strategy
+    9. Monitoring and alerting setup (Prometheus/Grafana)
+    10. Log aggregation (ELK/EFK stack)
+    11. Database migration automation
+    12. Rollback procedures
+    13. Disaster recovery plan
+  expected_output: >
+    Complete DevOps implementation guide with all configuration files, pipeline
+    definitions, Kubernetes manifests, and monitoring setup. Files should be
+    production-ready with proper environment separation.
+  output_file: "outputs/devops/devops_guide.md"
+
+documentation_task:
+  description: >
+    Create comprehensive technical documentation for the entire system.
+
+    System Overview:
+    {requirements_text}
+
+    Technology Stack:
+    - Frontend: {frontend_type}
+    - Backend: {backend_type}
+    - Database: {database_type}
+
+    Deliver:
+    1. Project README with quick start guide
+    2. Architecture Decision Records (ADRs)
+    3. API Documentation (OpenAPI format)
+    4. Developer Setup Guide
+    5. Database Schema Documentation
+    6. Deployment Guide
+    7. Operations Runbook
+    8. Troubleshooting Guide
+    9. Contributing Guidelines
+    10. Changelog template
+    11. Security Policy
+    12. Performance Tuning Guide
+  expected_output: >
+    Complete documentation suite covering all aspects of the system from
+    developer onboarding to production operations. Documentation should be
+    clear, comprehensive, and immediately useful to development and operations teams.
+  output_file: "outputs/documentation/technical_documentation.md"

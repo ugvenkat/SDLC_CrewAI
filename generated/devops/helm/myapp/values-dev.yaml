@@ -1,0 +1,50 @@
+replicaCount:
+  frontend: 1
+  backend: 1
+
+image:
+  frontend:
+    tag: "develop"
+  backend:
+    tag: "develop"
+
+ingress:
+  hosts:
+    - host: myapp-dev.local
+      paths:
+        - path: /
+          pathType: Prefix
+          service: frontend
+    - host: api-dev.myapp.local
+      paths:
+        - path: /
+          pathType: Prefix
+          service: backend
+
+environment: development
+
+config:
+  frontend:
+    apiUrl: "https://api-dev.myapp.com"
+  backend:
+    aspnetcoreEnvironment: "Development"
+    corsOrigins: "https://myapp-dev.com"
+
+autoscaling:
+  enabled: false
+
+resources:
+  frontend:
+    limits:
+      cpu: 50m
+      memory: 64Mi
+    requests:
+      cpu: 25m
+      memory: 32Mi
+  backend:
+    limits:
+      cpu: 200m
+      memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 128Mi
